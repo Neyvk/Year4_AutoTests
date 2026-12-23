@@ -4,4 +4,5 @@
 
 Файл конвейера: `.github/workflows/ci.yml`.
 
+<img width="397" height="219" alt="image" src="https://github.com/user-attachments/assets/14e4bc6b-6483-46fe-a11a-e10b47f57646" />
 
