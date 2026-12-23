@@ -1,6 +1,7 @@
 # КТ-4. Интеграционное тестирование «большого взрыва» на основе eShopOnWeb
 
 За основу взят репозиторий [dotnet-architecture/eShopOnWeb](https://github.com/dotnet-architecture/eShopOnWeb).
+тесты находятся в /eShopOnWeb/tests/BigBangIntegrationTests
 
 ## Что проверяет тест
 
