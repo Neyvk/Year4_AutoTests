@@ -1,0 +1,146 @@
+{
+  "info": {
+    "name": "KT2 Services REST API",
+    "description": "Проверка UsersService и OrdersService",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "usersUrl", "value": "http://localhost:5001" },
+    { "key": "ordersUrl", "value": "http://localhost:5002" }
+  ],
+  "item": [
+    {
+      "name": "UsersService",
+      "item": [
+        {
+          "name": "GET users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{usersUrl}}/users"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Ответ содержит список пользователей', function () { pm.expect(pm.response.json()).to.be.an('array'); });",
+              "pm.test('Время ответа меньше 500 мс', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+            ], "type": "text/javascript" }
+          }]
+        },
+        {
+          "name": "GET user by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{usersUrl}}/users/1"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Пользователь имеет id', function () { pm.expect(pm.response.json().id).to.eql(1); });"
+            ], "type": "text/javascript" }
+          }]
+        },
+        {
+          "name": "POST create user",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Сергей Орлов\",\n  \"email\": \"sergey@example.com\"\n}"
+            },
+            "url": "{{usersUrl}}/users"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "pm.test('Статус 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Созданный пользователь возвращен', function () { pm.expect(pm.response.json().email).to.eql('sergey@example.com'); });"
+            ], "type": "text/javascript" }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "OrdersService",
+      "item": [
+        {
+          "name": "POST create order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"product\": \"Клавиатура\",\n  \"price\": 3500\n}"
+            },
+            "url": "{{ordersUrl}}/orders"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "pm.test('Статус 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Заказ содержит пользователя', function () { pm.expect(pm.response.json().order.userId).to.eql(1); });",
+              "pm.test('OrdersService получил данные пользователя', function () { pm.expect(pm.response.json().user.id).to.eql(1); pm.expect(pm.response.json().user.email).to.eql('ivan@example.com'); });"
+            ], "type": "text/javascript" }
+          }]
+        },
+        {
+          "name": "GET order by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{ordersUrl}}/orders/1"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Заказ имеет id', function () { pm.expect(pm.response.json().id).to.eql(1); });",
+              "pm.test('Время ответа меньше 500 мс', function () { pm.expect(pm.response.responseTime).to.be.below(500); });"
+            ], "type": "text/javascript" }
+          }]
+        },
+        {
+          "name": "POST order when UsersService is unavailable",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"product\": \"Товар\",\n  \"price\": 100\n}"
+            },
+            "url": "{{ordersUrl}}/orders"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "pm.test('Недоступный UsersService дает 503 или 504', function () { pm.expect([503, 504]).to.include(pm.response.code); });",
+              "pm.test('Ответ содержит сообщение об ошибке', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+            ], "type": "text/javascript" }
+          }]
+        },
+        {
+          "name": "POST order for unknown user",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 999,\n  \"product\": \"Товар\",\n  \"price\": 100\n}"
+            },
+            "url": "{{ordersUrl}}/orders"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "pm.test('Неизвестный пользователь дает 400', function () { pm.response.to.have.status(400); });"
+            ], "type": "text/javascript" }
+          }]
+        }
+      ]
+    }
+  ]
+}

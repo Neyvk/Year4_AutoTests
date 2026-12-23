@@ -1,0 +1,81 @@
+{
+  "info": {
+    "name": "КТ-1 WeatherAPI",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "weatherKey",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Москва",
+      "request": {
+        "method": "GET",
+        "url": "https://api.weatherapi.com/v1/current.json?key={{weatherKey}}&q=Moscow",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Формат JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Погода по городам\", function () {",
+              "    const data = pm.response.json();",
+              "    const cities = [data];",
+              "    pm.expect(cities).to.have.length(1);",
+              "    cities.forEach(city => {",
+              "        pm.expect(city.location.name).to.be.a(\"string\");",
+              "        pm.expect(city.current.temp_c).to.be.a(\"number\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Москва и Казань",
+      "request": {
+        "method": "POST",
+        "url": "https://api.weatherapi.com/v1/current.json?key={{weatherKey}}&q=bulk",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"locations\": [\n    {\n      \"q\": \"Moscow\"\n    },\n    {\n      \"q\": \"Kazan\"\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Формат JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Погода по городам\", function () {",
+              "    const data = pm.response.json();",
+              "    const cities = data.bulk.map(item => item.query);",
+              "    pm.expect(cities).to.have.length(2);",
+              "    cities.forEach(city => {",
+              "        pm.expect(city.location.name).to.be.a(\"string\");",
+              "        pm.expect(city.current.temp_c).to.be.a(\"number\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

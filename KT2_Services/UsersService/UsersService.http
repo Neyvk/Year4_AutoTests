@@ -1,0 +1,19 @@
+@UsersService_HostAddress = http://localhost:5001
+
+GET {{UsersService_HostAddress}}/users
+Accept: application/json
+
+###
+
+GET {{UsersService_HostAddress}}/users/1
+Accept: application/json
+
+###
+
+POST {{UsersService_HostAddress}}/users
+Content-Type: application/json
+
+{
+  "name": "Сергей Орлов",
+  "email": "sergey@example.com"
+}
